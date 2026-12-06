@@ -1,11 +1,10 @@
 import requests
 import pandas as pd
 from datetime import date
+import os
 
 # Use non-interactive backend to save plots without a display
 os.environ['MPLBACKEND'] = 'Agg'
-
-import os
 
 import matplotlib
 import matplotlib.pyplot as plt
