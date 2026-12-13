@@ -1,16 +1,10 @@
 import requests
 import pandas as pd
+import plotly.graph_objects as go
 from datetime import date
 import os
 
-# Use non-interactive backend to save plots without a display
-os.environ['MPLBACKEND'] = 'Agg'
-
-import matplotlib
-import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
-
-# My camping location
+# Camping location
 LATITUDE = 29.327815
 LONGITUDE = -103.205956
 LOCATION_NAME = "Chisos Basin Campground, Big Bend National Park"
@@ -20,43 +14,47 @@ CAMP_MONTH = 8
 CAMP_START_DAY = 1
 CAMP_END_DAY = 14
 
-# It prepares the values
-def generate_dashboard():
-    df = pd.read_csv("daily_log.csv", skipinitialspace=True)
-    df["datetime"] = pd.to_datetime(df["time"])
-    df = df.sort_values("datetime")
-
-    fig, ax = plt.subplots(figsize=(10, 5))
-    ax.plot(df["datetime"], df["temp_f"], color="steelblue", linewidth=2, marker="o", markersize=5, label="Temperature (°F)")
-
+# Prepares the values
+def generate_dashboard(df):
     max_idx = df["temp_f"].idxmax()
     min_idx = df["temp_f"].idxmin()
 
-    ax.scatter(df.loc[max_idx, "datetime"], df.loc[max_idx, "temp_f"], color="red", zorder=5, label=f"Max: {df.loc[max_idx, 'temp_f']}°F")
-    
-    ax.scatter(df.loc[min_idx, "datetime"], df.loc[min_idx, "temp_f"], color="blue", zorder=5, label=f"Min: {df.loc[min_idx, 'temp_f']}°F")
+    fig = go.Figure()
 
-    ax.annotate(f"Max: {df.loc[max_idx, 'temp_f']}°F", xy=(df.loc[max_idx, "datetime"], df.loc[max_idx, "temp_f"]),
-                xytext=(10, 10), textcoords="offset points", color="red", fontsize=9)
+    fig.add_scatter(
+        x = df["datetime"], y = df["temp_f"],
+        mode = "lines+markers", name = "Temperature (°F)"
+    )
 
-    ax.annotate(f"Min: {df.loc[min_idx, 'temp_f']}°F", xy=(df.loc[min_idx, "datetime"], df.loc[min_idx, "temp_f"]), 
-                xytext=(10, -15), textcoords="offset points", color="blue", fontsize=9)
+    fig.add_scatter(
+        x = [df.loc[max_idx, "datetime"]],
+        y = [df.loc[max_idx, "temp_f"]],
+        mode = "markers+text",
+        marker = dict(color = "red", size = 14, symbol = "star"),
+        text = [f"Max: {round(df.loc[max_idx, 'temp_f'], 1)}F"],
+        textposition = "top right", name = "Maximum Temperature"
+    )
 
-    ax.set_ylim(df["temp_f"].min() - 5, df["temp_f"].max() + 8)
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d %H:%M"))
+    fig.add_scatter(
+        x = [df.loc[min_idx, "datetime"]],
+        y = [df.loc[min_idx, "temp_f"]],
+        mode = "markers+text",
+        marker = dict(color = "royalblue", size = 14, symbol = "star"),
+        text = [f"Min: {round(df.loc[min_idx, 'temp_f'], 1)}F"],
+        textposition = "bottom right", name = "Minimum Temperature"
+    )
 
-    plt.xticks(rotation=45)
+    fig.update_layout(
+        title = f"Temperature Log for {LOCATION_NAME}",
+        xaxis_title = "Date and Time",
+        yaxis_title = "Temperature (°F)"
+    )
 
-    ax.set_title("My City Temperature Dashboard")
-    ax.set_ylabel("Temperature (°F)")
-    ax.legend()
-
-    plt.tight_layout()
-    plt.savefig("dashboard.png", dpi=150)
-    plt.close()
+    fig.write_html("dashboard.html", include_plotlyjs = "cdn")
+    print("Dashboard saved to dashboard.html")
 
 def get_historical_weather(lat, lon, start_date, end_date):
-    url = "https://archive-api.open-meteo.com/v1/archive"
+    url = "https://open-meteo.com"
     params = {
         "latitude": lat,
         "longitude": lon,
@@ -65,12 +63,12 @@ def get_historical_weather(lat, lon, start_date, end_date):
         "daily": "temperature_2m_max,temperature_2m_min",
         "timezone": "America/Chicago"
     }
-    response = requests.get(url, params=params, timeout=30)
+    response = requests.get(url, params = params, timeout = 30)
 
     return response.json()
 
 def get_forecast(lat, lon):
-    url = "https://api.open-meteo.com/v1/forecast"
+    url = "https://open-meteo.com"
     params = {
         "latitude": lat,
         "longitude": lon,
@@ -78,27 +76,26 @@ def get_forecast(lat, lon):
         "timezone": "America/Chicago",
         "forecast_days": 7
     }
-    response = requests.get(url, params=params, timeout=30)
+    response = requests.get(url, params = params, timeout = 30)
 
     return response.json()
 
-# Retrieves the current air temperature for a given latitude and longitude.
-
+# Retrieves the current air temperature for a given latitude and longitude
 def get_current_weather(lat, lon):
-    url = "https://api.open-meteo.com/v1/forecast"
+    url = "https://open-meteo.com"
     params = {
         "latitude": lat,
         "longitude": lon,
         "current": "temperature_2m",
         "timezone": "America/Chicago"
     }
-    response = requests.get(url, params=params)
+    response = requests.get(url, params = params)
     return response.json()
 
 today = date.today()
 current_year = today.year
 
-# Collect historical data for the last 5 years
+# Collects historical data for the last 5 years
 all_data = []
 
 for year in range(current_year - 5, current_year):
@@ -108,7 +105,7 @@ for year in range(current_year - 5, current_year):
     all_data.append(data)
     print(f"Fetched data for {year}")
 
-# Convert to DataFrames and combine
+# Converts to dataframes and combines
 dfs = []
 for year_data in all_data:
     df = pd.DataFrame({
@@ -118,9 +115,9 @@ for year_data in all_data:
     })
     dfs.append(df)
 
-historical_df = pd.concat(dfs, ignore_index=True)
+historical_df = pd.concat(dfs, ignore_index = True)
 
-# Get the 7-day forecast
+# Gets the 7-day forecast
 forecast_data = get_forecast(LATITUDE, LONGITUDE)
 forecast_df = pd.DataFrame({
     "date": forecast_data["daily"]["time"],
@@ -143,10 +140,10 @@ log_df = pd.DataFrame({
 })
 
 log_file = "daily_log.csv"
-log_df.to_csv(log_file, mode="a", header=not os.path.isfile(log_file), index=False)
-print(f"Logged current temperature: {current_temp} degrees C at {current_time}")
+log_df.to_csv(log_file, mode = "a", header = not os.path.isfile(log_file), index = False)
+print(f"Logged current temperature: {current_temp} °C at {current_time}")
 
-# Results
+# Prints results
 print(f"Weather analysis for {LOCATION_NAME}")
 print("=" * 40)
 
@@ -158,10 +155,12 @@ print(f"Average Low: {historical_df['min_temp'].mean():.1f}°C")
 print("\n--- 7-Day Forecast ---")
 print(forecast_df)
 
-# Save to CSV
-historical_df.to_csv("historical_weather.csv", index=False)
-forecast_df.to_csv("forecast_weather.csv", index=False)
+# Saves to CSV files
+historical_df.to_csv("historical_weather.csv", index = False)
+forecast_df.to_csv("forecast_weather.csv", index = False)
 print("\nData saved to CSV files.")
 
-generate_dashboard()
-
+df = pd.read_csv(log_file)
+df["datetime"] = pd.to_datetime(df["time"])
+df = df.sort_values("datetime")
+generate_dashboard(df)
