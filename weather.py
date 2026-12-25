@@ -119,6 +119,8 @@ historical_df = pd.concat(dfs, ignore_index = True)
 
 # Gets the 7-day forecast
 forecast_data = get_forecast(LATITUDE, LONGITUDE)
+print("Forecast response:", forecast_data)
+
 forecast_df = pd.DataFrame({
     "date": forecast_data["daily"]["time"],
     "max_temp": forecast_data["daily"]["temperature_2m_max"],
