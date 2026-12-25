@@ -50,7 +50,7 @@ def generate_dashboard(df):
         yaxis_title = "Temperature (°F)"
     )
 
-    fig.write_html("dashboard.html", include_plotlyjs = "cdn")
+    fig.write_html("index.html", include_plotlyjs = "cdn")
     print("Dashboard saved to dashboard.html")
 
 def get_historical_weather(lat, lon, start_date, end_date):
