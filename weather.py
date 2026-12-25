@@ -68,7 +68,7 @@ def get_historical_weather(lat, lon, start_date, end_date):
     return response.json()
 
 def get_forecast(lat, lon):
-    url = "https://archive-api.open-meteo.com/v1/archive"
+    url = "https://archive-api.open-meteo.com/v1/forecast"
     params = {
         "latitude": lat,
         "longitude": lon,
