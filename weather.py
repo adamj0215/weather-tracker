@@ -68,7 +68,7 @@ def get_historical_weather(lat, lon, start_date, end_date):
     return response.json()
 
 def get_forecast(lat, lon):
-    url = "https://archive-api.open-meteo.com/v1/forecast"
+    url = "https://api.open-meteo.com/v1/forecast"
     params = {
         "latitude": lat,
         "longitude": lon,
@@ -82,7 +82,7 @@ def get_forecast(lat, lon):
 
 # Retrieves the current air temperature for a given latitude and longitude
 def get_current_weather(lat, lon):
-    url = "https://forecast-api.open-meteo.com/v1/forecast"
+    url = "https://api.open-meteo.com/v1/forecast"
     params = {
         "latitude": lat,
         "longitude": lon,
