@@ -94,4 +94,10 @@ log["Temp (°C)"] = log["Temp (°C)"].round(1)
 log["Date / Time"] = log["Date / Time"].dt.strftime("%b %d, %Y, %H:%M")
 
 styled_log = log.style.set_properties(**{"color": "black", "background-color": "white"})
-st.dataframe(styled_log, use_container_width = True, hide_index = True)
+st.dataframe(styled_log,
+             use_container_width = True,
+             hide_index = True,
+             column_config = {
+                 "Temp (°C)": st.column_config.NumberColumn(format = "%.1f"),
+                 "Temp (°F)": st.column_config.NumberColumn(format = "%.1f")
+                 })
