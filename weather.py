@@ -31,7 +31,7 @@ def generate_dashboard(df):
         y = [df.loc[max_idx, "temp_f"]],
         mode = "markers+text",
         marker = dict(color = "red", size = 14, symbol = "star"),
-        text = [f"Max: {round(df.loc[max_idx, 'temp_f'], 1)}F"],
+        text = [f"Max: {round(df.loc[max_idx, 'temp_f'], 1)}°F"],
         textposition = "top right", name = "Maximum Temperature"
     )
 
@@ -40,7 +40,7 @@ def generate_dashboard(df):
         y = [df.loc[min_idx, "temp_f"]],
         mode = "markers+text",
         marker = dict(color = "royalblue", size = 14, symbol = "star"),
-        text = [f"Min: {round(df.loc[min_idx, 'temp_f'], 1)}F"],
+        text = [f"Min: {round(df.loc[min_idx, 'temp_f'], 1)}°F"],
         textposition = "bottom right", name = "Minimum Temperature"
     )
 
@@ -50,7 +50,7 @@ def generate_dashboard(df):
         yaxis_title = "Temperature (°F)"
     )
 
-    fig.write_html("dashboard.html", include_plotlyjs="cdn")
+    fig.write_html("dashboard.html", include_plotlyjs = "cdn")
     print("Dashboard saved to dashboard.html")
 
 def get_historical_weather(lat, lon, start_date, end_date):
@@ -119,7 +119,6 @@ historical_df = pd.concat(dfs, ignore_index = True)
 
 # Gets the 7-day forecast
 forecast_data = get_forecast(LATITUDE, LONGITUDE)
-print("Forecast response:", forecast_data)
 
 forecast_df = pd.DataFrame({
     "date": forecast_data["daily"]["time"],
@@ -165,4 +164,5 @@ print("\nData saved to CSV files.")
 df = pd.read_csv(log_file)
 df["datetime"] = pd.to_datetime(df["time"])
 df = df.sort_values("datetime")
+
 generate_dashboard(df)
