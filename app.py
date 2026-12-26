@@ -80,24 +80,41 @@ fig.update_layout(
     yaxis = dict(gridcolor = "lightgray", tickfont = dict(color = "black"))
 )
 
-st.plotly_chart(fig, use_container_width = True, theme = None)
+st.plotly_chart(fig, width = "stretch", theme = None)
 
 st.divider()
-st.subheader("Data Log")
+st.subheader("7-Day Forecast")
 
-log = df[["datetime", "temperature_2m", "temp_f"]].copy()
-log = log.sort_values("datetime", ascending = False)
-log.columns = ["Date / Time", "Temp (°C)", "Temp (°F)"]
+forecast_df = pd.read_csv("forecast_weather.csv", skipinitialspace = True)
+hist_df = pd.read_csv("historical_weather.csv", skipinitialspace = True)
 
-log["Temp (°F)"] = log["Temp (°F)"].round(1)
-log["Temp (°C)"] = log["Temp (°C)"].round(1)
-log["Date / Time"] = log["Date / Time"].dt.strftime("%b %d, %Y, %H:%M")
+forecast_df["dt"] = pd.to_datetime(forecast_df["date"])
+forecast_df["max_f"] = (forecast_df["max_temp"] * 9 / 5 + 32).round(1)
+forecast_df["min_f"] = (forecast_df["min_temp"] * 9 / 5 + 32).round(1)
 
-styled_log = log.style.set_properties(**{"color": "black", "background-color": "white"})
-st.dataframe(styled_log,
-             use_container_width = True,
-             hide_index = True,
-             column_config = {
-                 "Temp (°C)": st.column_config.NumberColumn(format = "%.1f"),
-                 "Temp (°F)": st.column_config.NumberColumn(format = "%.1f")
-                 })
+hist_avg_high = (hist_df["max_temp"] * 9 / 5 + 32).mean()
+hist_avg_low = (hist_df["min_temp"] * 9 / 5 + 32).mean()
+
+cols = st.columns(len(forecast_df))
+
+for i, row in forecast_df.iterrows():
+    day_name = f"TODAY ({row['dt'].strftime('%a').upper()})" if i == 0 else row["dt"].strftime("%a").upper()
+    date_label = row["dt"].strftime("%b %d")
+
+    pct_high = ((row["max_f"] - hist_avg_high) / hist_avg_high) * 100
+    pct_low = ((row["min_f"] - hist_avg_low) / hist_avg_low) * 100
+
+    with cols[i]:
+        with st.container(border = True):
+            st.markdown(f"**{day_name}**")
+            st.caption(date_label)
+            st.metric(
+                label = "High",
+                value = f"{row['max_f']:.0f}°F",
+                delta = f"{pct_high:+.1f}%"
+            )
+            st.metric(
+                label = "Low",
+                value = f"{row['min_f']:.0f}°F",
+                delta = f"{pct_low:+.1f}%"
+            )
