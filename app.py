@@ -77,8 +77,8 @@ st.divider()
 st.subheader("Alert Thresholds")
 
 tcol1, tcol2 = st.columns(2)
-hot = tcol1.slider("Hot Alert (°F)", min_value = 60, max_value = 110, value = 80)
-cold = tcol2.slider("Cold Alert (°F)", min_value = 20, max_value = 65, value = 45)
+hot = tcol1.slider(":red[Hot Alert (°F)]", min_value = 60, max_value = 110, value = 80)
+cold = tcol2.slider(":blue[Cold Alert (°F)]", min_value = 20, max_value = 65, value = 45)
 
 st.divider()
 
