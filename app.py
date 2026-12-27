@@ -191,3 +191,11 @@ for i, row in forecast_df.iterrows():
                 value = f"{row['min_f']:.0f}°F",
                 delta = f"{pct_low:+.1f}%"
             )
+
+st.divider()
+st.markdown(
+    "<div style='text-align: center; color: gray; font-size: 14px;'>"
+    "Created by adamj0215 | <a href='https://github.com/adamj0215/weather-tracker' target='_blank'>Follow adamj0215 on GitHub</a>"
+    "</div>",
+    unsafe_allow_html = True
+)
