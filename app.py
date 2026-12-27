@@ -1,10 +1,67 @@
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
+import streamlit.components.v1 as components
 
 st.set_page_config(page_title = "Temperature Dashboard", layout = "wide")
 
-st.title("Temperature Dashboard")
+header_left, header_right = st.columns([3, 1])
+
+with header_left:
+    st.title("Temperature Dashboard")
+
+with header_right:
+    components.html(
+        """
+        <div id="clock" style="
+            text-align: right;
+            font-family: sans-serif;
+            padding-top: 14px;
+            line-height: 1.4;
+        "></div>
+        <script>
+            function applyThemeColor() {
+                const clockEl = document.getElementById('clock');
+                let isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                try {
+                    const parentBg = window.parent.getComputedStyle(window.parent.document.body).backgroundColor;
+                    const rgb = parentBg.match(/\d+/g);
+                    if (rgb && rgb.length >= 3) {
+                        const brightness = (Number(rgb[0]) * 299 + Number(rgb[1]) * 587 + Number(rgb[2]) * 114) / 1000;
+                        isDark = brightness < 128;
+                    }
+                } catch (e) {}
+                clockEl.style.color = isDark ? '#FAFAFA' : '#111111';
+            }
+
+            function updateClock() {
+                applyThemeColor();
+                const now = new Date();
+                const dateStr = now.toLocaleDateString('en-US', {
+                    timeZone: 'America/Chicago',
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+                const timeStr = now.toLocaleTimeString('en-US', {
+                    timeZone: 'America/Chicago',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                });
+                document.getElementById('clock').innerHTML =
+                    '<div style="font-size: 14px; font-weight: 600;">' + dateStr + '</div>' +
+                    '<div style="font-size: 16px; font-weight: 700;">' + timeStr + ' CST</div>';
+            }
+
+            updateClock();
+            setInterval(updateClock, 1000);
+        </script>
+        """,
+        height = 65
+    )
 
 df = pd.read_csv("daily_log.csv", skipinitialspace = True)
 df["datetime"] = pd.to_datetime(df["time"])

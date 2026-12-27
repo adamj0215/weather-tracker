@@ -1,7 +1,8 @@
 import requests
 import pandas as pd
 import plotly.graph_objects as go
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 import time
 import os
 
@@ -88,7 +89,7 @@ def get_current_weather(lat, lon):
     response = requests.get(url, params = params)
     return response.json()
 
-today = date.today()
+today = datetime.now(ZoneInfo("America/Chicago")).date()
 current_year = today.year
 
 # Collects historical data for the last 5 years
