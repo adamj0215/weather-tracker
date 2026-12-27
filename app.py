@@ -1,7 +1,6 @@
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
-import streamlit.components.v1 as components
 
 st.set_page_config(page_title = "Temperature Dashboard", layout = "wide")
 
@@ -11,8 +10,8 @@ with header_left:
     st.title("Temperature Dashboard")
 
 with header_right:
-    components.html(
-        """
+    st.iframe(
+        r"""
         <div id="clock" style="
             text-align: right;
             font-family: sans-serif;
@@ -38,22 +37,21 @@ with header_right:
                 applyThemeColor();
                 const now = new Date();
                 const dateStr = now.toLocaleDateString('en-US', {
-                    timeZone: 'America/Chicago',
                     weekday: 'long',
                     year: 'numeric',
                     month: 'long',
                     day: 'numeric'
                 });
                 const timeStr = now.toLocaleTimeString('en-US', {
-                    timeZone: 'America/Chicago',
                     hour: '2-digit',
                     minute: '2-digit',
                     second: '2-digit',
-                    hour12: true
+                    hour12: true,
+                    timeZoneName: 'short'
                 });
                 document.getElementById('clock').innerHTML =
                     '<div style="font-size: 14px; font-weight: 600;">' + dateStr + '</div>' +
-                    '<div style="font-size: 16px; font-weight: 700;">' + timeStr + ' CST</div>';
+                    '<div style="font-size: 16px; font-weight: 700;">' + timeStr + '</div>';
             }
 
             updateClock();
