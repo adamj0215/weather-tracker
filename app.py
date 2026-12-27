@@ -89,20 +89,38 @@ forecast_df = pd.read_csv("forecast_weather.csv", skipinitialspace = True)
 hist_df = pd.read_csv("historical_weather.csv", skipinitialspace = True)
 
 forecast_df["dt"] = pd.to_datetime(forecast_df["date"])
+forecast_df["month_day"] = forecast_df["dt"].dt.strftime("%m-%d")
 forecast_df["max_f"] = (forecast_df["max_temp"] * 9 / 5 + 32).round(1)
 forecast_df["min_f"] = (forecast_df["min_temp"] * 9 / 5 + 32).round(1)
 
-hist_avg_high = (hist_df["max_temp"] * 9 / 5 + 32).mean()
-hist_avg_low = (hist_df["min_temp"] * 9 / 5 + 32).mean()
+hist_df["dt"] = pd.to_datetime(hist_df["date"])
+hist_df["month_day"] = hist_df["dt"].dt.strftime("%m-%d")
+hist_df["max_f"] = hist_df["max_temp"] * 9 / 5 + 32
+hist_df["min_f"] = hist_df["min_temp"] * 9 / 5 + 32
 
+daily_hist_avg = hist_df.groupby("month_day")[["max_f", "min_f"]].mean()
+
+today_date = pd.Timestamp.now(tz = "America/Chicago").date()
 cols = st.columns(len(forecast_df))
 
 for i, row in forecast_df.iterrows():
-    day_name = f"TODAY ({row['dt'].strftime('%a').upper()})" if i == 0 else row["dt"].strftime("%a").upper()
-    date_label = row["dt"].strftime("%b %d")
+    if row["dt"].date() == today_date:
+        day_name = f"TODAY ({row['dt'].strftime('%a').upper()})"
+    else:
+        day_name = row["dt"].strftime("%a").upper()
 
-    pct_high = ((row["max_f"] - hist_avg_high) / hist_avg_high) * 100
-    pct_low = ((row["min_f"] - hist_avg_low) / hist_avg_low) * 100
+    date_label = row["dt"].strftime("%b %d")
+    md = row["month_day"]
+
+    if md in daily_hist_avg.index:
+        day_avg_high = daily_hist_avg.loc[md, "max_f"]
+        day_avg_low = daily_hist_avg.loc[md, "min_f"]
+    else:
+        day_avg_high = hist_df["max_f"].mean()
+        day_avg_low = hist_df["min_f"].mean()
+
+    pct_high = ((row["max_f"] - day_avg_high) / day_avg_high) * 100
+    pct_low = ((row["min_f"] - day_avg_low) / day_avg_low) * 100
 
     with cols[i]:
         with st.container(border = True):
