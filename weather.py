@@ -1,18 +1,14 @@
 import requests
 import pandas as pd
 import plotly.graph_objects as go
-from datetime import date
+from datetime import date, timedelta
+import time
 import os
 
 # Camping location
 LATITUDE = 29.327815
 LONGITUDE = -103.205956
 LOCATION_NAME = "Chisos Basin Campground, Big Bend National Park"
-
-# Camping month and day range
-CAMP_MONTH = 8
-CAMP_START_DAY = 1
-CAMP_END_DAY = 14
 
 # Prepares the values
 def generate_dashboard(df):
@@ -63,7 +59,7 @@ def get_historical_weather(lat, lon, start_date, end_date):
         "daily": "temperature_2m_max,temperature_2m_min",
         "timezone": "America/Chicago"
     }
-    response = requests.get(url, params = params, timeout = 30)
+    response = requests.get(url, params = params, timeout = 60)
 
     return response.json()
 
@@ -96,26 +92,27 @@ today = date.today()
 current_year = today.year
 
 # Collects historical data for the last 5 years
-all_data = []
+try:
+    hist_start = today.replace(year = current_year - 5)
+except ValueError:
+    hist_start = today.replace(year = current_year - 5, day = 28)
 
-for year in range(current_year - 5, current_year):
-    start = date(year, CAMP_MONTH, CAMP_START_DAY)
-    end = date(year, CAMP_MONTH, CAMP_END_DAY)
-    data = get_historical_weather(LATITUDE, LONGITUDE, start, end)
-    all_data.append(data)
-    print(f"Fetched data for {year}")
+hist_end = today - timedelta(days = 1)
+hist_data = get_historical_weather(LATITUDE, LONGITUDE, hist_start, hist_end)
 
-# Converts to dataframes and combines
-dfs = []
-for year_data in all_data:
-    df = pd.DataFrame({
-        "date": year_data["daily"]["time"],
-        "max_temp": year_data["daily"]["temperature_2m_max"],
-        "min_temp": year_data["daily"]["temperature_2m_min"]
-    })
-    dfs.append(df)
+if "daily" not in hist_data:
+    raise RuntimeError(f"Open-Meteo historical error: {hist_data}")
 
-historical_df = pd.concat(dfs, ignore_index = True)
+full_hist_df = pd.DataFrame({
+    "date": hist_data["daily"]["time"],
+    "max_temp": hist_data["daily"]["temperature_2m_max"],
+    "min_temp": hist_data["daily"]["temperature_2m_min"]
+})
+
+target_days = {(today + timedelta(days = d)).strftime("%m-%d") for d in range(7)}
+full_hist_df["month_day"] = pd.to_datetime(full_hist_df["date"]).dt.strftime("%m-%d")
+historical_df = full_hist_df[full_hist_df["month_day"].isin(target_days)].drop(columns = ["month_day"]).reset_index(drop = True)
+print(f"Fetched {len(historical_df)} historical days from {hist_start} to {hist_end}")
 
 # Gets the 7-day forecast
 forecast_data = get_forecast(LATITUDE, LONGITUDE)
